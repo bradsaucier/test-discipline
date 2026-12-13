@@ -5,7 +5,7 @@ Describe what changed and why.
 ## Verification
 
 1. Local: mvn -B test (pass or not run)
-2. CI: Build Test Coverage workflow (pass or not applicable)
+2. CI: Test Discipline workflow (pass or not applicable)
 
 ## Evidence
 

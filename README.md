@@ -2,7 +2,7 @@
 
 ```yaml
 STATUS  : ACTIVE
-AUTHOR  : Bradley Saucier, SMSgt, USAF (Ret.)
+AUTHOR  : Bradley D. Saucier
 COURSE  : SNHU CS-320 - Software Testing, Automation, and Quality Assurance
 LICENSE : MIT
 ```
@@ -17,7 +17,7 @@ LICENSE : MIT
 > 3. Evidence artifacts are produced and reviewable (reports + badges).
 
 > [!TIP]
-> **GRADER FAST PATH**
+> **Project guide**
 > 1. Read: [Module 8 journal reflections](#7-module-8-journal-reflections)
 > 2. Review: [Portfolio artifacts](#32-portfolio-artifacts)
 > 3. Verify: `mvn -B -Pci verify` (tests + coverage gate)
@@ -32,6 +32,7 @@ LICENSE : MIT
 
 ## Table of contents
 
+- [CS 499 software engineering enhancement](#cs-499-software-engineering-enhancement)
 - [Situation and intent](#1-situation-and-intent)
 - [Mission and constraints](#2-mission-and-constraints)
 - [Execution](#3-execution)
@@ -52,6 +53,14 @@ LICENSE : MIT
 - [Notes](#8-notes)
 
 ---
+
+## CS 499 software engineering enhancement
+
+An invalid contact update could leave a new name in the store before throwing on a bad phone number. ContactService and TaskService now validate changes on a private copy and replace the stored record after validation succeeds. Both services copy records on add and get, so callers cannot change saved fields through a shared reference.
+
+The ownership regression tests check the stored fields, an unrelated record, and collection size after rejection. In the recorded comparison, 11 of 22 targeted test invocations failed on the original. The separate enhanced suite passed all 90 invocations on OpenJDK 21 with a Java 17 compilation target. These are single-threaded, in-memory services.
+
+Requires JDK 17 or later and Maven. The recorded run used Maven 3.9.11. Run `mvn -B -Pci verify` for the current results. The course reflections below describe the earlier CS-320 work. The before-and-after comparison is in the [CS 499 case study](https://bradsaucier.com/cs499-show-your-work/artifacts/software/).
 
 ## 1 Situation and intent
 
@@ -198,6 +207,7 @@ src/
     AppointmentTest.java
     ContactServiceTest.java
     ContactTest.java
+    OwnershipRegressionTest.java
     TaskServiceTest.java
     TaskTest.java
 ```
@@ -249,8 +259,8 @@ flowchart TD
 
 | Module | Requirement | Implementation | Tests |
 |-------:|-------------|----------------|-------|
-| M3 Contact | [module-3-contact](docs/requirements/module-3-contact.md) | [Contact](src/main/java/Contact.java), [ContactService](src/main/java/ContactService.java) | [ContactTest](src/test/java/ContactTest.java), [ContactServiceTest](src/test/java/ContactServiceTest.java) |
-| M4 Task | [module-4-task](docs/requirements/module-4-task.md) | [Task](src/main/java/Task.java), [TaskService](src/main/java/TaskService.java) | [TaskTest](src/test/java/TaskTest.java), [TaskServiceTest](src/test/java/TaskServiceTest.java) |
+| M3 Contact | [module-3-contact](docs/requirements/module-3-contact.md) | [Contact](src/main/java/Contact.java), [ContactService](src/main/java/ContactService.java) | [ContactTest](src/test/java/ContactTest.java), [ContactServiceTest](src/test/java/ContactServiceTest.java), [OwnershipRegressionTest](src/test/java/OwnershipRegressionTest.java) |
+| M4 Task | [module-4-task](docs/requirements/module-4-task.md) | [Task](src/main/java/Task.java), [TaskService](src/main/java/TaskService.java) | [TaskTest](src/test/java/TaskTest.java), [TaskServiceTest](src/test/java/TaskServiceTest.java), [OwnershipRegressionTest](src/test/java/OwnershipRegressionTest.java) |
 | M5 Appointment | [module-5-appointment](docs/requirements/module-5-appointment.md) | [Appointment](src/main/java/Appointment.java), [AppointmentService](src/main/java/AppointmentService.java) | [AppointmentTest](src/test/java/AppointmentTest.java), [AppointmentServiceTest](src/test/java/AppointmentServiceTest.java) |
 
 
@@ -287,7 +297,7 @@ All source files reside under `src/main/java/` and `src/test/java/`.
 
 > [!WARNING]
 > **FAILURE MODES**
-> 1. Running without Java 17 can fail compilation or tests.
+> 1. A JDK older than 17 cannot build this project.
 > 2. Skipping the `ci` profile bypasses the coverage gate used in CI.
 > 3. In-memory storage is volatile. Restart equals data loss by design.
 
@@ -321,7 +331,7 @@ Citation: [CITATION.cff](CITATION.cff) provides machine-readable metadata for Gi
 
 I ensure functionality by translating requirements into executable assertions and then proving both success paths and failure paths. Domain objects fail fast at construction, and services enforce lifecycle rules (uniqueness, update, delete) so invalid state is rejected before it can propagate.
 
-I treat security as disciplined boundary control and supply-chain hygiene. Inputs are validated at the edges, IDs remain immutable, and CI enforces repeatability by running `mvn -B -Pci verify` with a JaCoCo coverage gate. Dependencies and workflow actions are kept current through controlled updates, and workflow permissions are scoped to least privilege except where write access is required to commit badges.
+I treat security as disciplined boundary control and supply-chain hygiene. Inputs are validated at the edges, IDs remain immutable, and CI enforces repeatability by running `mvn -B -Pci verify` with a JaCoCo coverage gate. Dependencies and workflow actions are kept current through controlled updates, and the build workflow requests write access for badge commits on main.
 
 </details>
 

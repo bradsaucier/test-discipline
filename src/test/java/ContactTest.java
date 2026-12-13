@@ -155,4 +155,9 @@ public class ContactTest {
             () -> assertThrows(IllegalArgumentException.class, () -> c.setAddress(null))
         );
     }
+    @Test
+    @DisplayName("Copy constructor rejects a null source")
+    void copyConstructorRejectsNull() {
+        assertThrows(IllegalArgumentException.class, () -> new Contact((Contact) null));
+    }
 }

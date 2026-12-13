@@ -18,6 +18,19 @@ public final class Contact {
     private String phone;
     private String address;
 
+    // The source already contains validated values. String references are safe
+    // to share; copy any future mutable fields and extend the isolation tests.
+    public Contact(Contact source) {
+        if (source == null) {
+            throw new IllegalArgumentException("source must not be null");
+        }
+        this.contactId = source.contactId;
+        this.firstName = source.firstName;
+        this.lastName = source.lastName;
+        this.phone = source.phone;
+        this.address = source.address;
+    }
+
     public Contact(String contactId, String firstName, String lastName, String phone, String address) {
         validate(contactId, "contactId", CONTACT_ID_MAX_LENGTH, false);
         validate(firstName, "firstName", NAME_MAX_LENGTH, false);

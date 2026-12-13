@@ -4,8 +4,8 @@ Scope: this repository is an academic artifact. The goal is baseline supply-chai
 
 Controls in place
 1. Dependabot updates for Maven dependencies and GitHub Actions (.github/dependabot.yml)
-2. GitHub Actions workflow permissions set to least privilege, with temporary elevation only where required (badge commits)
-3. Dependencies are pinned through Maven and reviewed via CI on every change
+2. The build workflow requests contents write access. The badge commit runs on main.
+3. Maven dependency versions are declared in pom.xml. GitHub Actions are referenced by version tags.
 
 Optional hardening (enable when the repository is public, or when GitHub Advanced Security is available)
 1. Code scanning (CodeQL) for Java

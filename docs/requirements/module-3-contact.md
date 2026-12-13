@@ -19,18 +19,18 @@
 | S3 | update | update firstName, lastName, phone, address by contactId |
 
 Test-support helpers (not rubric requirements)
-- H1: getContact(contactId) returns stored Contact or null if not present
+- H1: getContact(contactId) returns a copy of the stored Contact or null if not present
 - H2: getContactCount() returns current in-memory count
 
 ## Trace to tests
 
 | Requirement | Test coverage |
 |---|---|
-| R1 | ContactTest.contactIdNullThrows, ContactTest.contactIdTooLongThrows, ContactTest.contactIdLengthTenAccepted |
-| R2 | ContactTest.firstNameNullThrows, ContactTest.firstNameTooLongThrows, ContactTest.firstNameLengthTenAccepted |
-| R3 | ContactTest.lastNameNullThrows, ContactTest.lastNameTooLongThrows, ContactTest.lastNameLengthTenAccepted |
+| R1 | ContactTest.contactIdNullThrows, ContactTest.contactIdTooLongThrows |
+| R2 | ContactTest.firstNameNullThrows, ContactTest.firstNameTooLongThrows |
+| R3 | ContactTest.lastNameNullThrows, ContactTest.lastNameTooLongThrows |
 | R4 | ContactTest.phoneNullThrows, ContactTest.phoneTooShortThrows, ContactTest.phoneTooLongThrows, ContactTest.phoneNonDigitThrows |
-| R5 | ContactTest.addressNullThrows, ContactTest.addressTooLongThrows, ContactTest.addressLengthThirtyAccepted |
+| R5 | ContactTest.addressNullThrows, ContactTest.addressTooLongThrows |
 | S1 | ContactServiceTest.addContactStoresContact, ContactServiceTest.addNullContactThrows, ContactServiceTest.addContactDuplicateIdThrows |
 | S2 | ContactServiceTest.deleteContactRemovesContact, ContactServiceTest.deleteUnknownIdThrows |
 | S3 | ContactServiceTest.updateContactUpdatesFields, ContactServiceTest.updateContactPartialUpdateKeepsOtherFields, ContactServiceTest.updateUnknownIdThrows, ContactServiceTest.invalidFieldValueThrows |

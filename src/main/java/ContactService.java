@@ -1,6 +1,7 @@
-// Component: ContactService
-// Purpose: Add, delete, and update contacts in memory.
-// Strategy: Map keyed by contactId for fast lookups and enforced uniqueness.
+// In-memory contact store keyed by contactId.
+// Add and get copy records so callers cannot edit stored state through
+// retained references. Updates validate a private copy before storing it.
+// Not synchronized.
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,7 +20,7 @@ public final class ContactService {
             throw new IllegalArgumentException("contactId already exists: " + id);
         }
 
-        contacts.put(id, contact);
+        contacts.put(id, new Contact(contact));
     }
 
     public void deleteContact(String contactId) {
@@ -35,30 +36,35 @@ public final class ContactService {
     public void updateContact(String contactId, String firstName, String lastName, String phone, String address) {
         requireNonNullId(contactId);
 
-        Contact target = contacts.get(contactId);
-        if (target == null) {
+        Contact stored = contacts.get(contactId);
+        if (stored == null) {
             throw new IllegalArgumentException("contactId not found: " + contactId);
         }
 
-        // Null values are skipped; non-null values are validated and applied.
+        // A rejected field leaves the stored record untouched. Null means no change.
+        Contact candidate = new Contact(stored);
         if (firstName != null) {
-            target.setFirstName(firstName);
+            candidate.setFirstName(firstName);
         }
         if (lastName != null) {
-            target.setLastName(lastName);
+            candidate.setLastName(lastName);
         }
         if (phone != null) {
-            target.setPhone(phone);
+            candidate.setPhone(phone);
         }
         if (address != null) {
-            target.setAddress(address);
+            candidate.setAddress(address);
         }
+        // Commit after every supplied field has passed validation.
+        contacts.put(contactId, candidate);
     }
 
-    // Returns the contact with the given id, or null if not found.
+    // Returns a copy, or null for an unknown id. The copy does not track
+    // later service updates, and editing it does not change stored state.
     public Contact getContact(String contactId) {
         requireNonNullId(contactId);
-        return contacts.get(contactId);
+        Contact stored = contacts.get(contactId);
+        return stored == null ? null : new Contact(stored);
     }
 
     public int getContactCount() {

@@ -119,5 +119,9 @@ public class TaskTest {
                 t.setDescription("123456789012345678901234567890123456789012345678901")
         );
     }
+    @Test
+    @DisplayName("Copy constructor rejects a null source")
+    void copyConstructorRejectsNull() {
+        assertThrows(IllegalArgumentException.class, () -> new Task((Task) null));
+    }
 }
-

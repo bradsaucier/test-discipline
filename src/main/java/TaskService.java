@@ -1,7 +1,7 @@
-// Component: TaskService
-// Purpose: Add, delete, and update tasks in memory.
-// Strategy: Map keyed by taskId for deterministic lookups and enforced uniqueness.
-// Operating principle: guard the collection, keep failures explicit and early.
+// In-memory task store keyed by taskId.
+// Add and get copy records so callers cannot edit stored state through
+// retained references. Updates validate a private copy before storing it.
+// Not synchronized.
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,7 +20,7 @@ public final class TaskService {
             throw new IllegalArgumentException("taskId already exists: " + id);
         }
 
-        tasks.put(id, task);
+        tasks.put(id, new Task(task));
     }
 
     public void deleteTask(String taskId) {
@@ -36,25 +36,29 @@ public final class TaskService {
     public void updateTask(String taskId, String name, String description) {
         requireNonNullId(taskId);
 
-        Task target = tasks.get(taskId);
-        if (target == null) {
+        Task stored = tasks.get(taskId);
+        if (stored == null) {
             throw new IllegalArgumentException("taskId not found: " + taskId);
         }
 
-        // Null values are skipped; non-null values are validated and applied.
+        // A rejected field leaves the stored record untouched. Null means no change.
+        Task candidate = new Task(stored);
         if (name != null) {
-            target.setName(name);
+            candidate.setName(name);
         }
         if (description != null) {
-            target.setDescription(description);
+            candidate.setDescription(description);
         }
+        // Commit after every supplied field has passed validation.
+        tasks.put(taskId, candidate);
     }
 
-    // Lookup helper: returns the task for the given id, or null if not found.
-    // Actions (delete, update) fail fast on unknown ids to keep the service contract explicit.
+    // Returns a copy, or null for an unknown id. The copy does not track
+    // later service updates, and editing it does not change stored state.
     public Task getTask(String taskId) {
         requireNonNullId(taskId);
-        return tasks.get(taskId);
+        Task stored = tasks.get(taskId);
+        return stored == null ? null : new Task(stored);
     }
 
     public int getTaskCount() {

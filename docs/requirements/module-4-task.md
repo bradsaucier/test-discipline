@@ -17,7 +17,7 @@
 | S3 | update | update name, description by taskId |
 
 Test-support helpers (not rubric requirements)
-- H1: getTask(taskId) returns stored Task or null if not present
+- H1: getTask(taskId) returns a copy of the stored Task or null if not present
 - H2: getTaskCount() returns current in-memory count
 
 ## Trace to tests
